@@ -1,159 +1,36 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RF Saat — Simülatör</title>
-<style>
-:root{--bg:#15181d;--panel:#1f242c;--fg:#e6e6e6;--mut:#8a94a3;--acc:#4fd1c5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:flex;gap:28px;padding:24px;flex-wrap:wrap;justify-content:center}
-h2{font-size:15px;margin:0 0 8px}small{color:var(--mut)}
-#watchWrap{display:flex;flex-direction:column;align-items:center;gap:10px}
-.strap{width:150px;height:70px;background:linear-gradient(#2d3748,#232a35);border-radius:6px}
-.watch{position:relative;width:300px;height:300px;background:#2a2f37;border-radius:46px;box-shadow:inset 0 0 0 6px #3a414c,0 10px 30px #0008;display:flex;align-items:center;justify-content:center}
-#oled{width:256px;height:128px;image-rendering:pixelated;background:#000;border:10px solid #050505;border-radius:6px;box-sizing:content-box}
-.btn{position:absolute;right:-16px;width:18px;height:34px;background:#555;border:0;border-radius:0 6px 6px 0;cursor:pointer;color:#ccc;font-size:10px}
-.btn:active,.btn.on{background:#888}
-#bUp{top:70px}#bOk{top:133px;height:34px}#bDn{top:196px}
-.lbl{position:absolute;right:-60px;font-size:11px;color:var(--mut)}
-.usb{position:absolute;left:-8px;top:134px;width:8px;height:30px;background:#111;border-radius:3px}
-.ir{position:absolute;right:-6px;top:110px;width:6px;height:16px;background:#3b0a0a;border-radius:2px}
-.ir.fire{background:#ff4d4d;box-shadow:0 0 14px #f44}
-.side{width:380px;display:flex;flex-direction:column;gap:14px}
-.card{background:var(--panel);border-radius:10px;padding:14px}
-button.p{background:#2d3748;color:var(--fg);border:1px solid #3c4657;border-radius:6px;padding:6px 10px;margin:3px;cursor:pointer}
-button.p:hover{background:#374357}
-#tv{height:90px;border-radius:6px;background:#000;display:flex;align-items:center;justify-content:center;font-size:13px;color:#333;transition:.3s;border:6px solid #222}
-#tv.on{background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff}
-#log{height:120px;overflow:auto;font:12px ui-monospace,monospace;color:#9ae6b4;background:#0d1014;border-radius:6px;padding:6px}
-kbd{background:#333;border-radius:3px;padding:1px 5px;font-size:12px}
-</style></head><body>
-
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF watch — simulator</title>
+<link rel="stylesheet" href="watch.css">
+</head><body>
 <div id="watchWrap">
   <div class="strap"></div>
   <div class="watch">
     <canvas id="oled" width="128" height="64"></canvas>
-    <div class="usb" title="USB-C"></div><div class="ir" id="irLed" title="IR LED / alıcı"></div>
-    <button class="btn" id="bUp">▲</button><button class="btn" id="bOk">●</button><button class="btn" id="bDn">▼</button>
+    <div class="usb" title="USB-C"></div><div class="ir" id="irLed"></div>
+    <button class="btn" id="bUp" aria-label="Up">▲</button><button class="btn" id="bOk" aria-label="OK">●</button><button class="btn" id="bDn" aria-label="Down">▼</button>
   </div>
   <div class="strap"></div>
-  <small>Tuşlar: <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> = OK · <b>OK basılı tut / Esc</b> = geri</small>
+  <small data-t="keys"></small>
 </div>
-
 <div class="side">
-  <div class="card"><h2>Ortam (sanal dünya)</h2>
-    <small>Simülasyon: saatin göreceği sinyalleri buradan üretiyorsun. Hepsi kendi cihazların.</small><br>
-    <b style="display:block;margin-top:8px">433 MHz</b>
-    <button class="p" onclick="env.rf(433.92,'Kendi garaj kumandam')">Kumandaya bas (433.92)</button>
-    <button class="p" onclick="env.rf(433.42,'Hava istasyonu sensörüm')">Sensör paketi (433.42)</button>
-    <b style="display:block;margin-top:8px">IR kumanda (kendi TV'm)</b>
-    <button class="p" onclick="env.ir(0x04,0x08,'POWER')">⏻ Power</button>
-    <button class="p" onclick="env.ir(0x04,0x02,'VOL+')">VOL+</button>
-    <button class="p" onclick="env.ir(0x04,0x03,'VOL-')">VOL−</button>
-    <b style="display:block;margin-top:8px">Kendi Wi-Fi ağım</b>
-    <button class="p" onclick="env.deauth()">Deauth olayı simüle et</button>
-    <button class="p" onclick="env.rogue()">Sahte "EvAgim" AP aç</button>
-    <b style="display:block;margin-top:8px">Güç</b>
-    <button class="p" onclick="env.usb()">USB-C tak / çıkar</button>
+  <div class="card"><h2 data-t="env"></h2>
+    <small data-t="envSub"></small>
+    <b data-t="rf433"></b>
+    <button class="p" data-act="rf1" data-t="rfRemote"></button>
+    <button class="p" data-act="rf2" data-t="rfSensor"></button>
+    <b data-t="irHead"></b>
+    <button class="p" data-act="irPow">⏻ Power</button>
+    <button class="p" data-act="irUp">VOL+</button>
+    <button class="p" data-act="irDn">VOL−</button>
+    <b data-t="wifiHead"></b>
+    <button class="p" data-act="deauth" data-t="deauth"></button>
+    <button class="p" data-act="rogue" data-t="rogue"></button>
+    <b data-t="power"></b>
+    <button class="p" data-act="usb" data-t="usb"></button>
   </div>
-  <div class="card"><h2>Sanal TV</h2><div id="tv">KAPALI</div></div>
-  <div class="card"><h2>Seri port (USB CDC)</h2><div id="log"></div></div>
+  <div class="card"><h2 data-t="tvHead"></h2><div id="tv"></div></div>
+  <div class="card"><h2 data-t="serial"></h2><div id="log"></div></div>
 </div>
-
-<script>
-// ---------------------------------------------------------------- OLED çizim katmanı
-const cv=document.getElementById('oled'),g=cv.getContext('2d');
-const O={
-  clear(){g.fillStyle='#000';g.fillRect(0,0,128,64);g.fillStyle='#fff';g.strokeStyle='#fff';},
-  text(x,y,s,sz=8,b=''){g.font=`${b} ${sz}px monospace`;g.textBaseline='alphabetic';g.fillText(s,x,y);},
-  box(x,y,w,h){g.fillRect(x,y,w,h)}, frame(x,y,w,h){g.strokeRect(x+.5,y+.5,w-1,h-1)},
-  inv(fn){g.fillStyle='#fff';fn();},
-  flush(){const d=g.getImageData(0,0,128,64),p=d.data;for(let i=0;i<p.length;i+=4){const on=p[i]>110;p[i]=on?150:0;p[i+1]=on?220:0;p[i+2]=on?255:0;p[i+3]=255}g.putImageData(d,0,0)}
-};
-const logEl=document.getElementById('log');
-function log(s){logEl.textContent+=s+'\n';logEl.scrollTop=1e9}
-
-// ---------------------------------------------------------------- durum
-const S={bat:3.92,usb:false,rfEvents:[],irRx:null,irSaved:[],deauth:[],rogue:false,tv:{on:false,vol:12},bright:2};
-function now(){return performance.now()}
-
-// ---------------------------------------------------------------- ortam
-const env={
-  rf(f,name){S.rfEvents.push({f,t:now(),name});log(`[env] 433 MHz burst ${f} MHz — ${name}`)},
-  ir(addr,cmd,name){S.irRx={proto:'NEC',addr,cmd,name,t:now()};log(`[env] IR NEC addr=0x${addr.toString(16)} cmd=0x${cmd.toString(16)} (${name})`)},
-  deauth(){for(let i=0;i<25;i++)S.deauth.push(now()+i*40);log('[env] kendi ağında 25 deauth çerçevesi')},
-  rogue(){S.rogue=!S.rogue;log('[env] sahte EvAgim AP '+(S.rogue?'açıldı':'kapandı'))},
-  usb(){S.usb=!S.usb;log('[env] USB-C '+(S.usb?'takıldı (şarj)':'çıkarıldı'))}
-};
-function tvRecv(code){ // sanal TV, saatten gelen IR'ı uygular
-  if(code.addr!==0x04)return;
-  if(code.cmd===0x08)S.tv.on=!S.tv.on; if(S.tv.on&&code.cmd===0x02)S.tv.vol++; if(S.tv.on&&code.cmd===0x03)S.tv.vol--;
-  const tv=document.getElementById('tv');tv.className=S.tv.on?'on':'';tv.textContent=S.tv.on?`AÇIK · ses ${S.tv.vol}`:'KAPALI';
-}
-function fireIR(code){const l=document.getElementById('irLed');l.classList.add('fire');setTimeout(()=>l.classList.remove('fire'),180);log(`[saat] IR TX NEC 0x${code.addr.toString(16)}/0x${code.cmd.toString(16)}`);tvRecv(code)}
-
-// ---------------------------------------------------------------- butonlar (firmware ile aynı olay modeli)
-let evq=[],okDown=0,okLong=false;
-function ev(e){evq.push(e)}
-function bind(el,key,down,up){el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up)}
-bind(bUp,0,()=>{bUp.classList.add('on');ev('UP')},()=>bUp.classList.remove('on'));
-bind(bDn,0,()=>{bDn.classList.add('on');ev('DOWN')},()=>bDn.classList.remove('on'));
-bind(bOk,0,()=>{bOk.classList.add('on');okDown=now();okLong=false},()=>{bOk.classList.remove('on');if(okDown&&!okLong)ev('OK');okDown=0});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp')ev('UP');if(e.key==='ArrowDown')ev('DOWN');if(e.key==='Enter')ev('OK');if(e.key==='Escape')ev('BACK')});
-function pollLong(){if(okDown&&!okLong&&now()-okDown>600){okLong=true;ev('BACK')}}
-
-// ---------------------------------------------------------------- uygulamalar
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const APs=[{s:'EvAgim',ch:6,r:-41,enc:'WPA2'},{s:'EvAgim_IoT',ch:1,r:-55,enc:'WPA2'},{s:'Komsu_5G',ch:11,r:-78,enc:'WPA3'},{s:'TurkTelekom_X',ch:6,r:-83,enc:'WPA2'},{s:'Misafir',ch:1,r:-70,enc:'Açık'}];
-const BLEs=[{n:'Kulaklığım',r:-48},{n:'Akıllı bantım',r:-60},{n:'Telefonum',r:-52},{n:'(isimsiz)',r:-85},{n:'Tartı',r:-74}];
-
-function listApp(title,itemsFn,onOk){return{sel:0,draw(){const it=itemsFn();this.sel=Math.min(this.sel,it.length-1);
-  O.clear();O.text(0,7,title,8,'bold');g.fillRect(0,9,128,1);const first=Math.max(0,this.sel-3);
-  for(let i=0;i<4&&first+i<it.length;i++){const y=19+i*11;if(first+i===this.sel){O.box(0,y-8,128,10);g.fillStyle='#000'}O.text(2,y,it[first+i]);g.fillStyle='#fff'}},
-  ev(e){const n=itemsFn().length;if(e==='UP')this.sel=(this.sel+n-1)%n;if(e==='DOWN')this.sel=(this.sel+1)%n;if(e==='OK'&&onOk)onOk(this.sel,this)}}}
-
-const apps={
- 'Sub-GHz RSSI':{hist:[],draw(){const t=now();let r=rnd(-104,-98);for(const e of S.rfEvents)if(t-e.t<350&&Math.abs(e.f-433.92)<.3)r=rnd(-45,-38);
-   this.hist.push(r);if(this.hist.length>128)this.hist.shift();
-   O.clear();O.text(0,7,'433.92 MHz RSSI',8,'bold');O.text(80,64,r.toFixed(0)+' dBm');
-   this.hist.forEach((v,i)=>{const h=Math.max(1,Math.round((v+110)/75*44));O.box(i,55-h,1,h)})}},
- 'Frekans tarama':{draw(){const t=now();O.clear();O.text(0,7,'433 bandı 432.0-435.0',8);
-   for(let x=0;x<128;x++){const f=432+x*3/128;let v=rnd(0,4);for(const e of S.rfEvents)if(t-e.t<600)v+=Math.max(0,40-Math.abs(f-e.f)*160);O.box(x,60-v,1,v)}
-   const last=S.rfEvents.at(-1);if(last&&t-last.t<1500)O.text(0,18,'tepe '+last.f.toFixed(2))}},
- 'IR öğren':{draw(){O.clear();O.text(0,7,'IR öğren — kumandaya bas',8);const c=S.irRx;
-   if(c){O.text(0,24,`${c.proto}  addr 0x${c.addr.toString(16).padStart(2,'0')}`);O.text(0,36,`cmd 0x${c.cmd.toString(16).padStart(2,'0')}  (${c.name})`);O.text(0,58,'OK: kaydet')}else O.text(0,34,'bekleniyor...')},
-   ev(e){if(e==='OK'&&S.irRx){S.irSaved.push({...S.irRx});log(`[saat] IR kaydedildi: ${S.irRx.name} → /ir.json (LittleFS)`);S.irRx=null}}},
- 'IR kumanda':null,
- 'Wi-Fi tarayıcı':null,
- 'BLE yakınlık':null,
- 'Deauth dedektör':{draw(){const t=now();const recent=S.deauth.filter(x=>x<=t&&t-x<5000).length;S.deauth=S.deauth.filter(x=>t-x<5000);
-   O.clear();O.text(0,7,'Deauth/rogue (EvAgim)',8,'bold');O.text(0,24,'deauth/5s: '+recent);O.text(0,36,'rogue AP: '+(S.rogue?'VAR! (BSSID farklı)':'yok'));
-   if(recent>10||S.rogue){if(Math.floor(t/300)%2){O.box(0,44,128,20);g.fillStyle='#000'}O.text(4,58,'!! UYARI !!',10,'bold');g.fillStyle='#fff'}}},
- 'TOTP':{code:'------',last:-1,draw(){const s=Math.floor(Date.now()/1000),step=Math.floor(s/30);if(step!==this.last){this.last=step;totp(step).then(c=>this.code=c)}
-   O.clear();O.text(0,7,'TOTP — test hesabı',8);O.text(10,38,this.code.slice(0,3)+' '+this.code.slice(3),20,'bold');O.box(0,50,Math.round((30-s%30)/30*128),4);O.text(0,63,'gizli: JBSWY3DP… (demo)')}},
- 'Ayarlar':null,
-};
-apps['IR kumanda']=listApp('IR kumanda',()=>S.irSaved.length?S.irSaved.map(c=>'▶ '+c.name):['(önce IR öğren)'],i=>{if(S.irSaved[i])fireIR(S.irSaved[i])});
-apps['Wi-Fi tarayıcı']=listApp('Wi-Fi tarama',()=>[...APs,...(S.rogue?[{s:'EvAgim',ch:3,r:-38,enc:'Açık'}]:[])].map(a=>`${(a.r+rnd(-2,2)).toFixed(0)} c${a.ch} ${a.s}`),
-  (i,me)=>{});
-apps['BLE yakınlık']=listApp('BLE (RSSI ~ yakınlık)',()=>BLEs.map(b=>{const r=b.r+rnd(-3,3);return `${r.toFixed(0)} ${'█'.repeat(Math.max(0,Math.round((r+95)/8)))} ${b.n}`}));
-apps['Ayarlar']=listApp('Ayarlar',()=>[`Parlaklık: ${S.bright}`,`Pil: ${S.bat.toFixed(2)} V`,'Boş flash: 6.1 MB','Sürüm: v0.2-sim'],i=>{if(i===0)S.bright=S.bright%3+1});
-
-async function totp(step){ // RFC 6238, HMAC-SHA1, gizli "JBSWY3DPEHPK3PXP" (Google Authenticator test anahtarı)
-  const b32='JBSWY3DPEHPK3PXP',A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';for(const c of b32)bits+=A.indexOf(c).toString(2).padStart(5,'0');
-  const key=new Uint8Array(bits.match(/.{8}/g).map(b=>parseInt(b,2)));const msg=new ArrayBuffer(8);new DataView(msg).setUint32(4,step);
-  const k=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-1'},false,['sign']);const h=new Uint8Array(await crypto.subtle.sign('HMAC',k,msg));
-  const o=h[19]&15,n=((h[o]&127)<<24|h[o+1]<<16|h[o+2]<<8|h[o+3])%1e6;return String(n).padStart(6,'0')}
-
-// ---------------------------------------------------------------- ekranlar
-const names=Object.keys(apps);
-const menu=listApp('MENÜ',()=>names,i=>{cur=apps[names[i]];log('[saat] uygulama: '+names[i])});
-const watchFace={draw(){const d=new Date();O.clear();O.text(18,40,d.toTimeString().slice(0,5),26,'bold');
-  O.text(0,8,d.toLocaleDateString('tr-TR',{weekday:'short',day:'2-digit',month:'short'}));
-  const pct=Math.max(0,Math.min(100,Math.round((S.bat-3.4)/0.8*100)));O.frame(104,1,20,8);O.box(124,3,2,4);O.box(106,3,Math.round(pct/100*16),4);
-  if(S.usb)O.text(94,8,'⚡');O.text(0,62,'OK: menü');O.text(76,62,pct+'%')},ev(e){if(e==='OK')cur=menu}};
-let cur=watchFace;
-
-function frame(){pollLong();
-  while(evq.length){const e=evq.shift();if(e==='BACK'){cur=cur===menu?watchFace:(cur===watchFace?watchFace:menu)}else cur.ev&&cur.ev(e)}
-  S.bat=Math.max(3.3,Math.min(4.2,S.bat+(S.usb?0.002:-0.00003*(cur===watchFace?1:6))));
-  cur.draw();O.flush();cv.style.filter=`brightness(${0.5+S.bright*0.25})`;requestAnimationFrame(frame)}
-log('ESP32-S3 XIAO boot… OLED 0x3C OK · CC1101 OK · LittleFS OK');frame();
-</script></body></html>
+<script src="watch.js"></script>
+</body></html>

@@ -2,7 +2,7 @@
    - Static text in HTML:   <span data-i18n="key"></span>      (textContent)
                             <a data-i18n-attr="title:key">     (attributes)
    - Text from data.js:     objects shaped like { en: "...", tr: "..." }
-   Language = ?lang=xx  >  saved choice  >  browser language  >  English. */
+   Language = ?lang=xx  >  saved choice  >  English (the site's main language). */
 "use strict";
 
 const I18N = {
@@ -31,6 +31,11 @@ const I18N = {
     "pf.model": "Interactive 3D", "pf.demo": "Live demo", "pf.boards": "More boards", "pf.boards.sub": "Other PCBs I designed. Drag to rotate, scroll to zoom.",
     "pf.synced": "More from GitHub", "pf.synced.sub": "Pulled automatically from my public repositories.", "pf.updated": "Updated", "pf.lang": "Language",
     "viewer.hint": "Drag · rotate   Scroll · zoom", "viewer.load": "Loading model", "viewer.fail": "3D view unavailable",
+    "e404.title": "Signal lost", "e404.text": "This page doesn't exist. The rest of the site is still on air.", "e404.home": "← Home",
+    "nav.lab": "Lab", "exp.sub": "Research, internships and exchange.", "contact.page": "Get in touch",
+    "lab.title": "Lab", "lab.lead": "Small simulations of my projects that run right here in the browser. Same algorithms as the real firmware and RTL, on synthetic signals.",
+    "lab.note": "All signals are synthetic; nothing leaves your browser.",
+    "lab.footer.repo": "Source of the real project",
     "lang.switch": "Türkçe"
   },
   tr: {
@@ -58,6 +63,11 @@ const I18N = {
     "pf.model": "Etkileşimli 3D", "pf.demo": "Canlı demo", "pf.boards": "Diğer kartlar", "pf.boards.sub": "Tasarladığım diğer PCB'ler. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın.",
     "pf.synced": "GitHub'dan diğerleri", "pf.synced.sub": "Açık depolarımdan otomatik olarak çekiliyor.", "pf.updated": "Güncelleme", "pf.lang": "Dil",
     "viewer.hint": "Sürükle · döndür   Kaydır · yakınlaştır", "viewer.load": "Model yükleniyor", "viewer.fail": "3D görünüm açılamadı",
+    "e404.title": "Sinyal kayboldu", "e404.text": "Bu sayfa yok. Sitenin geri kalanı yayında.", "e404.home": "← Ana sayfa",
+    "nav.lab": "Lab", "exp.sub": "Araştırma, stajlar ve değişim programı.", "contact.page": "İletişime geç",
+    "lab.title": "Lab", "lab.lead": "Projelerimin tarayıcıda çalışan küçük simülasyonları. Gerçek yazılım ve RTL ile aynı algoritmalar, sentetik sinyallerle.",
+    "lab.note": "Tüm sinyaller sentetik; hiçbir veri tarayıcından çıkmaz.",
+    "lab.footer.repo": "Gerçek projenin kaynağı",
     "lang.switch": "English"
   }
 };
@@ -68,8 +78,7 @@ function detectLang() {
   const q = new URLSearchParams(location.search).get("lang");
   if (LANGS.includes(q)) return q;
   try { const s = localStorage.getItem("lang"); if (LANGS.includes(s)) return s; } catch (_) {}
-  const nav = (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2).toLowerCase());
-  return nav.find(l => LANGS.includes(l)) || "en";
+  return "en";
 }
 
 let currentLang = detectLang();

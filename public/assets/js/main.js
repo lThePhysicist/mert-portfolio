@@ -103,7 +103,7 @@ function caseSection(p, i) {
     p.model ? el("div", {}, el("p", { class: "block-title", text: t("pf.model") }), viewer(p.model.src),
       el("p", { class: "viewer-cap", text: t(p.model.caption) })) : null,
     p.demo ? el("div", {}, el("p", { class: "block-title", text: t("pf.demo") }),
-      el("iframe", { class: "demo", src: p.demo.src, title: t(p.title), loading: "lazy", sandbox: "allow-scripts" }),
+      el("iframe", { class: "demo", src: p.demo.src + "?lang=" + currentLang, title: t(p.title), loading: "lazy", sandbox: "allow-scripts allow-same-origin" }),
       el("p", { class: "viewer-cap", text: t(p.demo.caption) })) : null,
     figGrid(p.figures || []));
 }
@@ -115,7 +115,7 @@ function syncedSection(r, i) {
     if (b.t === "p") return el("p", { text: b.x });
     if (b.t === "li") return el("ul", {}, (b.x || []).map(s => el("li", { text: s })));
     if (b.t === "code") return el("pre", {}, el("code", { text: b.x }));
-    if (b.t === "img") { const src = safeUrl(b.x, IMG_HOSTS); return src ? el("img", { src, alt: b.alt || "", loading: "lazy" }) : null; }
+    if (b.t === "img") { const src = safeUrl(b.x, IMG_HOSTS); return src ? el("img", { src, alt: b.alt || "", loading: "lazy", crossorigin: "anonymous" }) : null; }
     return null;
   });
   const cover = r.cover && safeUrl(r.cover, IMG_HOSTS);
@@ -130,7 +130,7 @@ function syncedSection(r, i) {
         r.updated ? el("span", { text: t("pf.updated") + ": " + r.updated.slice(0, 10) }) : null),
       el("p", { class: "links" }, ghLink(r.name, "github.com/lThePhysicist/" + r.name + " ↗"),
         home ? el("a", { href: home, target: "_blank", rel: "noopener", text: "Demo ↗" }) : null)),
-    cover ? el("figure", { class: "hero-fig" }, el("img", { src: cover, alt: r.title, loading: "lazy" })) : null,
+    cover ? el("figure", { class: "hero-fig" }, el("img", { src: cover, alt: r.title, loading: "lazy", crossorigin: "anonymous" })) : null,
     (r.topics || []).length ? chips(r.topics) : null,
     el("div", { class: "md" }, blocks));
 }
@@ -164,6 +164,68 @@ function initToc() {
   links.forEach(a => { const s = document.getElementById(a.getAttribute("href").slice(1)); if (s) initToc.obs.observe(s); });
 }
 
+/* ---------- dark mask for figures with white backgrounds ----------
+   Plots and drawings exported on white are re-mapped in the browser: grey pixels have their
+   lightness flipped onto the site's palette, coloured pixels are kept. The files themselves
+   are untouched. Animated GIFs are decoded frame by frame where ImageDecoder exists. */
+const BG = [17, 22, 27], FG = [216, 224, 230];
+function remap(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const mx = Math.max(r, g, b), sat = mx - Math.min(r, g, b);
+    const w = Math.max(0, 1 - sat / 70);                 // 1 = grey, 0 = coloured
+    if (!w) continue;
+    const L = (0.299 * r + 0.587 * g + 0.114 * b) / 255, k = 1 - L;
+    for (let c = 0; c < 3; c++) data[i + c] = data[i + c] * (1 - w) + (BG[c] + (FG[c] - BG[c]) * k) * w;
+  }
+}
+function whiteShare(img) {
+  const c = document.createElement("canvas"); c.width = c.height = 48;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data; let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) > 225) n++;
+  return n / (48 * 48);
+}
+async function darkGif(img) {
+  const res = await fetch(img.src); const dec = new ImageDecoder({ data: res.body, type: "image/gif" });
+  await dec.tracks.ready; const n = dec.tracks.selectedTrack.frameCount;
+  const first = (await dec.decode({ frameIndex: 0 })).image;
+  const cv = document.createElement("canvas"); cv.width = first.displayWidth; cv.height = first.displayHeight;
+  cv.className = img.className; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", img.alt);
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    const f = i ? (await dec.decode({ frameIndex: i })).image : first;
+    g.drawImage(f, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height); remap(d.data);
+    frames.push([d, (f.duration || 100000) / 1000]); f.close();
+  }
+  img.replaceWith(cv);
+  let k = 0; const step = () => { if (!cv.isConnected) return; g.putImageData(frames[k][0], 0, 0); setTimeout(step, frames[k][1]); k = (k + 1) % frames.length; };
+  step();
+}
+const darkCache = new Map();
+function darken(img) {
+  if (img.dataset.dark || img.closest(".portrait")) return;
+  img.dataset.dark = "1";
+  if (darkCache.has(img.src)) { const v = darkCache.get(img.src); if (v) img.src = v; return; }
+  const run = () => {
+    try {
+      const src = img.src;
+      if (whiteShare(img) < 0.25) { darkCache.set(src, null); return; }
+      if (/\.gif($|\?)/i.test(img.src) && "ImageDecoder" in window) { darkGif(img).catch(() => {}); return; }
+      const W = Math.min(img.naturalWidth, 1800), H = Math.round(img.naturalHeight * W / img.naturalWidth);
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H); remap(d.data); g.putImageData(d, 0, 0);
+      img.src = c.toDataURL("image/jpeg", .9); darkCache.set(src, img.src);
+    } catch (_) { img.classList.add("dim"); }       // cross-origin without CORS: just dim it
+  };
+  if (!img.src.startsWith(location.origin)) img.crossOrigin = "anonymous";
+  img.complete && img.naturalWidth ? run() : img.addEventListener("load", run, { once: true });
+}
+const darkenAll = () => document.querySelectorAll("main img").forEach(darken);
+
 /* ---------- shared UI ---------- */
 function initNav() {
   const btn = document.querySelector(".menu-btn");
@@ -191,7 +253,8 @@ function renderAll() {
   renderWork(); renderExperience(); renderPortfolio();
   document.querySelectorAll(".cv-link").forEach(a => { a.href = currentLang === "tr" ? "docs/CV_Mert_Konyar_TR.pdf" : "docs/CV_Mert_Konyar_EN.pdf"; });
   const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
-  initReveal(); initToc();
+  initReveal(); initToc(); darkenAll();
+  document.querySelectorAll("iframe.demo").forEach(f => f.contentWindow && f.contentWindow.postMessage({ lang: currentLang }, "*"));
   document.dispatchEvent(new Event("rendered"));
   if (location.hash && !renderAll.scrolled) {        // content is rendered late: honour #anchors
     renderAll.scrolled = true;

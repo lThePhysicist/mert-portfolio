@@ -12,49 +12,43 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/boot.js"></script>
 <title>Portfolio — Mert Konyar</title>
-<meta name="description" content="Case studies: FPGA heart-murmur analyzer, 77 GHz FMCW radar processing, nRF5340 wearable sensor platform, ESP32-S3 watch, Polaris voice assistant.">
+<meta name="description" content="Case studies: FPGA heart-murmur analyzer, 77 GHz FMCW radar, nRF5340 wearable, ESP32-S3 watch, Polaris voice assistant.">
 <meta property="og:title" content="Portfolio — Mert Konyar">
+<meta property="og:description" content="Case studies: FPGA heart-murmur analyzer, 77 GHz FMCW radar, nRF5340 wearable, ESP32-S3 watch, Polaris voice assistant.">
 <meta property="og:image" content="https://mert-portfolio.web.app/img/hw_pcg_iso.jpg">
+<meta property="og:url" content="https://mert-portfolio.web.app/portfolio.html">
 </head>
-<body>
+<body data-page="portfolio">
 <canvas id="bg" aria-hidden="true"></canvas>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><i></i>MERT KONYAR</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="nav" id="nav">
-    <a href="index.html#about" data-i18n="nav.about">About</a>
-    <a href="index.html#work" data-i18n="nav.work">Work</a>
-    <a href="index.html#experience" data-i18n="nav.experience">Experience</a>
+    <a href="index.html" data-i18n="nav.about">About</a>
+    <a href="work.html" data-i18n="nav.work">Work</a>
     <a href="portfolio.html" aria-current="page" data-i18n="nav.portfolio">Portfolio</a>
-    <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+    <a href="lab.html" data-i18n="nav.lab">Lab</a>
+    <a href="experience.html" data-i18n="nav.experience">Experience</a>
+    <a href="contact.html" data-i18n="nav.contact">Contact</a>
     <button class="lang-btn" type="button" data-i18n="lang.switch">Türkçe</button>
   </nav>
 </div></header>
 
 <main>
-<div class="pf-hero"><div class="wrap">
-  <p class="kicker"><a href="index.html" data-i18n="pf.back"></a></p>
+<div class="page-head"><div class="wrap">
+  <p class="label">03</p>
   <h1 data-i18n="pf.title"></h1>
   <p data-i18n="pf.lead"></p>
-  <a class="btn solid" href="docs/Portfolio_Mert_Konyar.pdf" target="_blank" rel="noopener" data-i18n="pf.pdf"></a>
+  <p class="btns"><a class="btn solid" href="docs/Portfolio_Mert_Konyar.pdf" target="_blank" rel="noopener" data-i18n="pf.pdf"></a></p>
 </div></div>
-
 <div class="wrap pf-grid">
   <nav class="toc" aria-label="Contents"><p class="label" data-i18n="pf.toc"></p><ol id="toc"></ol></nav>
   <div id="cases"></div>
 </div>
-
 <section id="boards">
   <div class="wrap">
     <div class="sec-head"><div><p class="label">PCB</p><h2 data-i18n="pf.boards"></h2></div><p data-i18n="pf.boards.sub"></p></div>
     <div class="boards" id="board-list"></div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="sec-head"><div><p class="label">+</p><h2 data-i18n="work.other"></h2></div></div>
-    <div class="smalls" id="small-list"></div>
   </div>
 </section>
 </main>
@@ -64,6 +58,7 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/bg.js"></script>
+
 <script type="module" src="assets/js/viewer.js"></script>
 </body>
 </html>
