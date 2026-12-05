@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mert Konyar">
+<meta name="theme-color" content="#0b0e11">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/boot.js"></script>
+<title>Mert Konyar — Embedded, FPGA &amp; Radar DSP</title>
+<meta name="description" content="Mert Konyar, Electronics &amp; Communication Engineering student. FPGA signal processing, Zephyr/nRF firmware, FMCW radar, PCB design.">
+<meta property="og:title" content="Mert Konyar — Embedded, FPGA &amp; Radar DSP">
+<meta property="og:description" content="Analog front-ends, FPGA datapaths, firmware and the DSP that makes sense of the signal.">
+<meta property="og:image" content="https://mert-portfolio.web.app/img/hw_pcg_iso.jpg">
+<meta property="og:url" content="https://mert-portfolio.web.app/">
+</head>
+<body>
+<div class="intro" aria-hidden="true">
+  <svg viewBox="0 0 520 150">
+    <path class="tr" d="M10 75 H120 L140 55 H200"/>
+    <path class="tr b" d="M10 100 H90 L115 125 H200"/>
+    <path class="tr c" d="M510 75 H400 L380 95 H320"/>
+    <rect class="chip" x="200" y="40" width="120" height="100"/>
+    <circle class="pad" cx="200" cy="55" r="4"/><circle class="pad" cx="200" cy="125" r="4"/><circle class="pad" cx="320" cy="95" r="4"/>
+    <text x="260" y="22" text-anchor="middle">MERT KONYAR</text>
+    <text class="sub" x="260" y="96" text-anchor="middle">POWER-ON</text>
+  </svg>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>MERT KONYAR</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav">
+    <a href="index.html#about" data-i18n="nav.about">About</a>
+    <a href="index.html#work" data-i18n="nav.work">Work</a>
+    <a href="index.html#experience" data-i18n="nav.experience">Experience</a>
+    <a href="portfolio.html" data-i18n="nav.portfolio">Portfolio</a>
+    <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+    <button class="lang-btn" type="button" data-i18n="lang.switch">Türkçe</button>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="kicker" data-i18n="hero.kicker"></p>
+      <h1>Mert<span>Konyar</span></h1>
+      <p class="lead" data-i18n="hero.lead"></p>
+      <p class="status" data-i18n="hero.status"></p>
+      <div class="btns">
+        <a class="btn solid" href="#work" data-i18n="hero.cta.work"></a>
+        <a class="btn cv-link" href="docs/CV_Mert_Konyar_EN.pdf" target="_blank" rel="noopener" data-i18n="hero.cta.cv"></a>
+        <a class="btn" href="docs/Portfolio_Mert_Konyar.pdf" target="_blank" rel="noopener" data-i18n="hero.cta.portfolio"></a>
+      </div>
+    </div>
+    <figure class="portrait frame">
+      <img src="img/mert.jpg" alt="Mert Konyar" width="640" height="796">
+      <figcaption><span class="label">Kocaeli · Kaunas · Vilnius</span><span class="label"><b>●</b> REC</span></figcaption>
+    </figure>
+  </div>
+  <div class="wrap scope"><span class="tag">CH1 · PCG envelope</span><span class="tag r">500 Hz/div</span><canvas id="scope"></canvas></div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap cols">
+    <div><p class="label">01</p><h2 data-i18n="about.title"></h2></div>
+    <div class="prose reveal">
+      <p data-i18n="about.p1"></p>
+      <p data-i18n="about.p2"></p>
+    </div>
+    <dl class="facts reveal">
+      <div><dt data-i18n="about.facts.edu"></dt><dd data-i18n="about.facts.edu.v"></dd></div>
+      <div><dt data-i18n="about.facts.abroad"></dt><dd data-i18n="about.facts.abroad.v"></dd></div>
+      <div><dt data-i18n="about.facts.focus"></dt><dd data-i18n="about.facts.focus.v"></dd></div>
+      <div><dt data-i18n="about.facts.lang"></dt><dd data-i18n="about.facts.lang.v"></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="label">02</p><h2 data-i18n="work.title"></h2></div><p data-i18n="work.sub"></p></div>
+    <div id="work-list"></div>
+  </div>
+</section>
+
+<section id="more">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="label">03</p><h2 data-i18n="work.other"></h2></div></div>
+    <div class="smalls" id="small-list"></div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="label">04</p><h2 data-i18n="exp.title"></h2></div></div>
+    <ol class="timeline" id="exp-list"></ol>
+    <dl class="skills" id="skills"></dl>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="label">05</p><h2 data-i18n="contact.title"></h2></div><p data-i18n="contact.lead"></p></div>
+    <a class="big" href="mailto:mertkonyarmuzik@gmail.com">mertkonyarmuzik@gmail.com</a>
+    <div class="row">
+      <a href="https://www.linkedin.com/in/mert-konyar-80b727253/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://github.com/lThePhysicist" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="cv-link" href="docs/CV_Mert_Konyar_EN.pdf" target="_blank" rel="noopener">CV (PDF) ↗</a>
+      <a href="docs/Portfolio_Mert_Konyar.pdf" target="_blank" rel="noopener">Portfolio (PDF) ↗</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="year">2026</span> Mert Konyar</span><span data-i18n="footer.built"></span></div></footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/bg.js"></script>
+<script type="module" src="assets/js/viewer.js"></script>
+</body>
+</html>
