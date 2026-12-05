@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the static HTML pages from one shared header/footer, so every tab looks the same.
 Run after editing a page body here: python3 scripts/build_pages.py"""
-import os
+import hashlib, os, re
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public")
 SITE = "https://mert-portfolio.web.app/"
@@ -170,10 +170,21 @@ PAGES = {
 """),
 }
 
+def bust(html):
+    # append ?v=<content hash> to local css/js so browsers never keep a stale copy
+    def rep(m):
+        path = os.path.join(ROOT, m.group(2))
+        if not os.path.exists(path):
+            return m.group(0)
+        h = hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]
+        return f'{m.group(1)}{m.group(2)}?v={h}"'
+    return re.sub(r'((?:href|src)=")(assets/[^"?]+\.(?:css|js))"', rep, html)
+
+
 for f, p in PAGES.items():
     html = HEAD.format(title=p["title"], desc=p["desc"], site=SITE, file="" if f == "index.html" else f, page=p["page"])
     html += p.get("pre", "") + top(f) + "\n" + p["body"] + "\n" + FOOT.format(extra=p.get("extra", ""), module=p.get("module", ""))
     if f == "404.html":
         html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
-    open(os.path.join(ROOT, f), "w", encoding="utf-8").write(html)
+    open(os.path.join(ROOT, f), "w", encoding="utf-8").write(bust(html))
 print("pages:", ", ".join(PAGES))
