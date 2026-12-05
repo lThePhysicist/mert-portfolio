@@ -30,7 +30,7 @@ HEAD = """<!DOCTYPE html>
 """
 
 TABS = [("index.html", "nav.about", "About"), ("work.html", "nav.work", "Work"), ("portfolio.html", "nav.portfolio", "Portfolio"),
-        ("lab.html", "nav.lab", "Lab"), ("experience.html", "nav.experience", "Experience"), ("contact.html", "nav.contact", "Contact")]
+        ("experience.html", "nav.experience", "Experience"), ("contact.html", "nav.contact", "Contact")]
 
 
 def top(current):
@@ -85,17 +85,19 @@ PAGES = {
    desc="Mert Konyar, electronics and communication engineering student. FPGA signal processing, Zephyr/nRF firmware, FMCW radar, PCB design.",
    pre=INTRO, body="""<main>
 <section class="home">
-  <div class="wrap">
-    <figure class="portrait frame"><img src="img/mert.jpg" alt="Mert Konyar" width="640" height="796"></figure>
+  <div class="wrap home-grid">
+   <div>
     <p class="kicker" data-i18n="hero.kicker"></p>
     <h1>Mert <span>Konyar</span></h1>
     <p class="lead" data-i18n="hero.lead"></p>
     <p class="status" data-i18n="hero.status"></p>
     <div class="btns">
       <a class="btn solid" href="work.html" data-i18n="hero.cta.work"></a>
-      <a class="btn" href="lab.html" data-i18n="nav.lab"></a>
       <a class="btn cv-link" href="docs/CV_Mert_Konyar_EN.pdf" target="_blank" rel="noopener" data-i18n="hero.cta.cv"></a>
+      <a class="btn" href="docs/Portfolio_Mert_Konyar.pdf" target="_blank" rel="noopener" data-i18n="hero.cta.portfolio"></a>
     </div>
+   </div>
+    <figure class="portrait frame"><img src="img/mert.jpg" alt="Mert Konyar" width="640" height="796"></figure>
   </div>
   <div class="wrap scope"><span class="tag">CH1 · PCG envelope</span><span class="tag r">AUTO</span><canvas id="scope"></canvas></div>
 </section>
@@ -141,21 +143,14 @@ PAGES = {
 </section>
 </main>
 """, module='<script type="module" src="assets/js/viewer.js"></script>\n'),
- "lab.html": dict(page="lab", title="Lab — Mert Konyar", desc="Interactive in-browser simulations of Mert Konyar's radar, FPGA, MSP430, ATtiny and ESP32 projects.",
-   body=head("", "", "04", "lab.title", "lab.lead") + """<main class="page-body"><div class="wrap">
-  <div class="tabs" role="tablist" id="lab-tabs"></div>
-  <div id="lab"></div>
-  <p class="label" data-i18n="lab.note"></p>
-</div></main>
-""", extra='<script src="assets/js/sims.js"></script>\n'),
  "experience.html": dict(page="experience", title="Experience — Mert Konyar", desc="Research, internships and skills of Mert Konyar.",
-   body=head("", "", "05", "exp.title", "exp.sub") + """<main class="page-body"><div class="wrap">
+   body=head("", "", "04", "exp.title", "exp.sub") + """<main class="page-body"><div class="wrap">
   <ol class="timeline" id="exp-list"></ol>
   <dl class="skills" id="skills"></dl>
 </div></main>
 """),
  "contact.html": dict(page="contact", title="Contact — Mert Konyar", desc="Contact Mert Konyar.",
-   body=head("", "", "06", "contact.title", "contact.lead") + """<main class="page-body"><div class="wrap">
+   body=head("", "", "05", "contact.title", "contact.lead") + """<main class="page-body"><div class="wrap">
   <a class="big contact-mail" href="mailto:mertkonyarmuzik@gmail.com">mertkonyarmuzik@gmail.com</a>
   <div class="row contact-row">
     <a href="https://www.linkedin.com/in/mert-konyar-80b727253/" target="_blank" rel="noopener">LinkedIn ↗</a>

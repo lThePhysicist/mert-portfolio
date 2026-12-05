@@ -295,3 +295,12 @@ main { animation: page-in .5s cubic-bezier(.2, .7, .2, 1) both; }
 .skills { margin-left: 280px; }
 .dim { filter: brightness(.78) contrast(1.05); }
 .hero-fig canvas, .figs canvas, .work-media canvas { display: block; max-width: 100%; height: auto; max-height: 560px; margin-inline: auto; }
+/* home: text left, photo right at about GitHub-avatar size */
+.home { text-align: left; padding: 72px 0 24px; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 64px; align-items: center; }
+.home .portrait { width: 260px; margin: 0; }
+.home .portrait img { aspect-ratio: 1; object-position: 50% 28%; }
+.home h1 { font-size: clamp(56px, 8vw, 104px); }
+.home .lead { margin: 0 0 20px; max-width: 32em; }
+.home .status, .home .btns { justify-content: flex-start; }
+@media (max-width: 920px) { .home-grid { grid-template-columns: 1fr; gap: 28px; } .home .portrait { width: 180px; order: -1; } }
