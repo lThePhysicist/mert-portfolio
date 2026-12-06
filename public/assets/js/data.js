@@ -61,11 +61,13 @@ const PROJECTS = [
     ],
     body: {
       en: [
+        "The data was collected in the field at Gebze Technical University. I took part in setting up the radar and capture chain, running the measurement scenarios and labeling each recording, and I contributed ideas for alternative processing methods.",
         "The pipeline reads the interleaved int16 I/Q stream of a TI mmWave radar captured with a DCA1000EVM, rebuilds the cube as samples × RX × TX × chirps × frames without loops, removes DC, applies a range window and a zero-padded range FFT, subtracts the slow-time mean (MTI) and runs a Doppler FFT with an 80 dB Chebyshev window so that a strong reflector's sidelobes do not hide a weak one.",
         "Power is averaged over all 12 virtual channels (3 TX in TDM × 4 RX). Instead of a fixed threshold, the noise floor is estimated per range row from the Doppler median and combined with a per-pixel temporal median that suppresses internal spurs. A 2-D cell-averaging CFAR (guard 2×2, training 8×6, Pfa = 10⁻³) then builds a detection mask; pixels outside it are attenuated rather than deleted, which keeps the micro-Doppler of a walking person's limbs.",
         "The most active segment of a recording is selected automatically from a motion-SNR trace. The same code handles the 60 GHz IWR6843 profile. This work is the basis of my TÜBİTAK 2209-A undergraduate research proposal."
       ],
       tr: [
+        "Veriler Gebze Teknik Üniversitesi'nde sahada toplandı. Radar ve kayıt düzeneğinin kurulumunda, ölçüm senaryolarının yürütülmesinde ve her kaydın etiketlenmesinde yer aldım; farklı işleme yöntemleri için de fikir verdim.",
         "İşlem hattı, DCA1000EVM ile kaydedilmiş TI mmWave radarın iç içe int16 I/Q akışını okuyor, küpü döngüsüz olarak örnek × RX × TX × chirp × frame biçiminde kuruyor, DC'yi çıkarıyor, menzil penceresi ve sıfır doldurmalı menzil FFT uyguluyor, yavaş zaman ortalamasını çıkarıyor (MTI) ve güçlü bir yansıtıcının yan loblarının zayıf hedefi örtmemesi için 80 dB'lik Chebyshev pencereli Doppler FFT çalıştırıyor.",
         "Güç, 12 sanal kanalın tamamında (TDM'de 3 TX × 4 RX) ortalanıyor. Sabit eşik yerine, gürültü tabanı her menzil satırı için Doppler medyanından kestiriliyor ve radarın iç spur'larını bastıran piksel bazlı zaman medyanıyla birleştiriliyor. Ardından 2B hücre ortalamalı CFAR (koruma 2×2, eğitim 8×6, Pfa = 10⁻³) bir tespit maskesi oluşturuyor; maske dışındaki pikseller silinmek yerine bastırılıyor, böylece yürüyen bir insanın uzuvlarının mikro-Doppler izi korunuyor.",
         "Kaydın en hareketli bölümü, hareket-SNR eğrisinden otomatik seçiliyor. Aynı kod 60 GHz IWR6843 profilini de destekliyor. Bu çalışma, TÜBİTAK 2209-A lisans araştırma önerimin temelini oluşturuyor."
